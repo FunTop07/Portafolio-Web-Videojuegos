@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contacto · Gabriel Bravo</title><meta name="description" content="Portafolio de Gabriel Bravo: 3D, postproducción, videojuegos y música."><meta name="theme-color" content="#202123"><link rel="icon" href="assets/images/logo.svg"><link rel="stylesheet" href="css/styles.css"><script src="js/config.js" defer></script><script src="js/main.js" defer></script></head><body><a class="skip" href="#contenido">Saltar al contenido</a><header class="nav"><a class="logo" href="index.html#inicio" aria-label="Gabriel Bravo, inicio">GB</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menú <span aria-hidden="true">☰</span></button><nav id="menu" aria-label="Principal"><ul><li><a href="index.html#inicio">Inicio</a></li><li><a href="index.html#videojuegos">Videojuegos</a></li><li><a href="index.html#proyectos-3d">Proyectos 3D</a></li><li><a href="index.html#blog">Blog</a></li><li><a href="index.html#contacto">Contacto</a></li><li><a href="ar-experience.html">WebAR</a></li></ul></nav><button class="theme" type="button" aria-label="Activar modo oscuro" title="Cambiar tema"><span aria-hidden="true">◐</span></button></header><main id="contenido"><section aria-labelledby="t-contacto" class="sec light contact" id="contacto"><a class="next up" href="index.html#blog" aria-label="Subir a Blog"><i aria-hidden="true"></i><span>Blog</span></a>
+<div class="wrap split">
+<header class="head">
+<p class="eyebrow">04 — Contacto</p>
+<h2 id="t-contacto">Hablemos</h2>
+<p class="sub">
+              ¿Tienes una idea, una propuesta o quieres ponerte en contacto
+              conmigo? Déjame tus datos y podremos conversar.
+            </p>
+</header>
+<form class="form" id="form" novalidate="">
+<div class="row">
+<div class="field">
+<label for="nombre">Nombre</label><input aria-describedby="e-nombre" autocomplete="given-name" id="nombre" name="nombre" required=""/>
+<p class="err" id="e-nombre"></p>
+</div>
+<div class="field">
+<label for="apellido">Apellido</label><input aria-describedby="e-apellido" autocomplete="family-name" id="apellido" name="apellido" required=""/>
+<p class="err" id="e-apellido"></p>
+</div>
+</div>
+<div class="field">
+<label for="email">Correo electrónico</label><input aria-describedby="e-email" autocomplete="email" id="email" inputmode="email" name="email" required="" type="email"/>
+<p class="err" id="e-email"></p>
+</div>
+<input aria-hidden="true" autocomplete="off" class="hp" name="_gotcha" tabindex="-1" type="text"/>
+<input name="_subject" type="hidden" value="Nuevo contacto desde el portafolio web"/>
+<button class="btn solid" type="submit">
+<span class="lbl">Enviar contacto</span><span aria-hidden="true" class="spin"></span>
+</button>
+<p aria-live="polite" class="status" id="status" role="status"></p>
+<p class="note">
+              Usaré tus datos únicamente para responder a tu solicitud de
+              contacto.
+            </p>
+</form>
+</div>
+<footer class="foot">© Gabriel Bravo · Portafolio web</footer>
+</section></main></body></html>

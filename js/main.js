@@ -1,140 +1,22 @@
 (() => {
-  "use strict";
-  const C = window.PORTFOLIO_CONFIG || { games: {}, formspreeId: "" };
-  const $ = (s, r = document) => r.querySelector(s),
-    $$ = (s, r = document) => [...r.querySelectorAll(s)];
-
-  // URLs de los juegos desde la configuración
-  $$("[data-game]").forEach((a) => {
-    if (C.games[a.dataset.game]) a.href = C.games[a.dataset.game];
-  });
-
-  // Navegación: sección activa y aparición suave del contenido
-  const links = $$(".nav a[href^='#']");
-  const navObs =
-    "IntersectionObserver" in window
-      ? new IntersectionObserver(
-          (es) =>
-            es.forEach((e) => {
-              if (e.isIntersecting)
-                links.forEach((l) => {
-                  l.hash === "#" + e.target.id
-                    ? l.setAttribute("aria-current", "true")
-                    : l.removeAttribute("aria-current");
-                });
-            }),
-          { rootMargin: "-45% 0px -50% 0px" },
-        )
-      : null;
-  $$("main section").forEach((s) => navObs && navObs.observe(s));
-  const rev =
-    "IntersectionObserver" in window
-      ? new IntersectionObserver(
-          (es) =>
-            es.forEach((e) => {
-              if (e.isIntersecting) {
-                e.target.classList.add("in");
-                rev.unobserve(e.target);
-              }
-            }),
-          { threshold: 0.12 },
-        )
-      : null;
-  $$("[data-reveal]").forEach((el) =>
-    rev ? rev.observe(el) : el.classList.add("in"),
-  );
-
-  // Formulario de contacto (Formspree)
-  const form = $("#form"),
-    status = $("#status"),
-    btn = $("button[type=submit]", form);
-  const MSG = {
-    nombre: "Escribe tu nombre.",
-    apellido: "Escribe tu apellido.",
-    email: "Escribe tu correo electrónico.",
-    emailFmt: "Escribe un correo válido, por ejemplo nombre@dominio.com.",
-  };
-  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const setErr = (n, m) => {
-    const i = form.elements[n];
-    $("#e-" + n).textContent = m;
-    i.toggleAttribute("aria-invalid", !!m);
-  };
-  const show = (t, ok) => {
-    status.textContent = t;
-    status.dataset.state = ok ? "ok" : "error";
-  };
-
-  function validate() {
-    let first = null;
-    ["nombre", "apellido", "email"].forEach((n) => {
-      const v = form.elements[n].value.trim();
-      const m = !v
-        ? MSG[n]
-        : n === "email" && !EMAIL.test(v)
-          ? MSG.emailFmt
-          : "";
-      setErr(n, m);
-      if (m && !first) first = form.elements[n];
-    });
-    if (first) first.focus();
-    return !first;
-  }
-  ["nombre", "apellido", "email"].forEach((n) =>
-    form.elements[n].addEventListener("input", () => setErr(n, "")),
-  );
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (btn.disabled) return;
-    status.textContent = "";
-    delete status.dataset.state;
-    if (!validate()) return;
-    const id = (C.formspreeId || "").trim();
-    if (!id || id === "TU_FORM_ID") {
-      show(
-        "El formulario aún no está configurado: falta el identificador de Formspree.",
-        false,
-      );
-      return;
-    }
-    btn.disabled = true;
-    form.setAttribute("aria-busy", "true");
-    btn.classList.add("loading");
-    try {
-      const data = new FormData(form);
-      ["nombre", "apellido", "email"].forEach((n) =>
-        data.set(n, form.elements[n].value.trim()),
-      );
-      const res = await fetch(
-        "https://formspree.io/f/" + encodeURIComponent(id),
-        { method: "POST", body: data, headers: { Accept: "application/json" } },
-      );
-      let body = {};
-      try {
-        body = await res.json();
-      } catch (_) {}
-      if (res.ok) {
-        form.reset();
-        show(
-          "¡Gracias por contactarme! He recibido tus datos y podré comunicarme contigo.",
-          true,
-        );
-      } else
-        show(
-          (body.errors && body.errors.map((x) => x.message).join(" ")) ||
-            "No se pudo enviar el formulario. Revisa tus datos e inténtalo de nuevo.",
-          false,
-        );
-    } catch (_) {
-      show(
-        "No se pudo conectar con el servicio. Revisa tu conexión e inténtalo de nuevo; tus datos siguen en el formulario.",
-        false,
-      );
-    } finally {
-      btn.disabled = false;
-      form.removeAttribute("aria-busy");
-      btn.classList.remove("loading");
-    }
-  });
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const C=window.PORTFOLIO_CONFIG||{games:{}};
+const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+window.GB={store,record(type,detail){const log=store.get('gb-history',[]);log.unshift({type,detail,date:new Date().toISOString()});store.set('gb-history',log.slice(0,80));document.dispatchEvent(new Event('gb-history'));}};
+const theme=$('.theme');function apply(t){document.documentElement.dataset.theme=t;theme?.setAttribute('aria-label',t==='dark'?'Activar modo claro':'Activar modo oscuro');store.set('gb-theme',t)}apply(store.get('gb-theme','light'));theme?.addEventListener('click',()=>apply(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+const menu=$('.menu-toggle'), nav=$('#menu');menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',open);nav.classList.toggle('open',open)});function close(){menu?.setAttribute('aria-expanded','false');nav?.classList.remove('open')}nav?.addEventListener('click',e=>{if(e.target.closest('a'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$$('[data-game]').forEach(a=>{if(C.games[a.dataset.game])a.href=C.games[a.dataset.game];a.addEventListener('click',()=>GB.record('Juego abierto',({futbol:'Fútbol Arcade 2D',pingpong:'Ping-Pong 2D',carolina:'Carolina del Norte Tour',florida:'Florida Tour'})[a.dataset.game]||a.dataset.game))});
+if('IntersectionObserver'in window){const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('.nav nav a').forEach(a=>{if(a.getAttribute('href')==='#'+e.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}}),{rootMargin:'-45% 0px -45% 0px'});$$('main > section[id]').forEach(s=>obs.observe(s))}
+const h=$('#t-inicio');let glow;h?.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){h.classList.add('glow');clearTimeout(glow);glow=setTimeout(()=>h.classList.remove('glow'),1000)}});h?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.classList.toggle('glow')}});
+// El encabezado es transparente; el contraste sigue el fondo bajo la barra.
+const header=$('.nav');const sections=$$('main > section.sec');let navFrame=0;
+function updateNav(){navFrame=0;if(!header)return;const y=header.getBoundingClientRect().height/2;const sec=sections.find(el=>{const r=el.getBoundingClientRect();return r.top<=y&&r.bottom>y});header.dataset.tone=(sec?.matches('.hero,.blog')||document.documentElement.dataset.theme==='dark')?'dark':'light'}
+function scheduleNav(){if(!navFrame)navFrame=requestAnimationFrame(updateNav)}
+window.addEventListener('scroll',scheduleNav,{passive:true});window.addEventListener('resize',scheduleNav);theme?.addEventListener('click',updateNav);updateNav();
+$$('.skill').forEach(el=>{let timer;el.addEventListener('click',()=>{el.classList.add('glow');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('glow'),850)})});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+$$('[data-carousel]').forEach(car=>{const slides=$$('.slide',car),n=slides.length;let active=0,busy=false;const counter=$('.counter',car);function render(){slides.forEach((s,i)=>{const d=(i-active+n)%n;s.dataset.pos=d===0?'center':d===1?'right':d===n-1?'left': 'off';s.inert=d!==0;s.setAttribute('aria-hidden',d!==0?'true':'false')});counter.textContent=`${String(active+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}`;car.dispatchEvent(new CustomEvent('carousel-change',{bubbles:true}))}render();function step(dir){if(busy)return;const old=active;active=(active+dir+n)%n;if(n===2&&!reduced.matches){busy=true;const incoming=slides[active],outgoing=slides[old];if(dir<0)incoming.dataset.pos='enter-left';outgoing.dataset.pos=dir>0?'exit-left':'exit-right';incoming.inert=false;outgoing.inert=true;incoming.setAttribute('aria-hidden','false');outgoing.setAttribute('aria-hidden','true');requestAnimationFrame(()=>requestAnimationFrame(()=>{incoming.dataset.pos='center';counter.textContent=`0${active+1} / 0${n}`;setTimeout(()=>{outgoing.dataset.pos='enter-right';requestAnimationFrame(()=>requestAnimationFrame(()=>{render();busy=false}))},460)}))}else render()}
+$('.prev',car).addEventListener('click',()=>step(-1));$('.forward',car).addEventListener('click',()=>step(1));car.addEventListener('keydown',e=>{if(e.target.closest('.model-stage'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}});let down=null;car.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.model-stage'))return;down=[e.clientX,e.clientY]});car.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)step(dx<0?1:-1)});car.addEventListener('pointercancel',()=>down=null);});
+const form=$('#form');if(!form)return;const status=$('#status'),btn=$('button[type=submit]',form),fields=['nombre','apellido','email'];const messages={nombre:'Escribe tu nombre.',apellido:'Escribe tu apellido.',email:'Escribe tu correo electrónico.'};function err(n,m){$('#e-'+n).textContent=m;if(m)form.elements[n].setAttribute('aria-invalid','true');else form.elements[n].removeAttribute('aria-invalid')}fields.forEach(n=>form.elements[n].addEventListener('input',()=>err(n,'')));function show(t,ok){status.textContent=t;status.dataset.state=ok?'ok':'error'}form.addEventListener('submit',async e=>{e.preventDefault();if(btn.disabled)return;let first=null;fields.forEach(n=>{let v=form.elements[n].value.trim(),m=!v?messages[n]:n==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?'Escribe un correo válido.':'';err(n,m);if(m&&!first)first=form.elements[n]});if(first){first.focus();return}let id=(C.formspreeId||'').trim().replace(/^https:\/\/formspree\.io\/f\//,'');if(!/^[a-z0-9]+$/i.test(id)){show('Formulario sin configurar.',false);return}btn.disabled=true;btn.classList.add('loading');form.setAttribute('aria-busy','true');try{let data=new FormData(form);fields.forEach(n=>data.set(n,form.elements[n].value.trim()));let r=await fetch('https://formspree.io/f/'+encodeURIComponent(id),{method:'POST',body:data,headers:{Accept:'application/json'}});if(r.ok){form.reset();show('¡Gracias por contactarme! He recibido tus datos.',true)}else show('No se pudo enviar. Revisa tus datos e inténtalo de nuevo.',false)}catch{show('No se pudo conectar. Tus datos siguen en el formulario.',false)}finally{btn.disabled=false;btn.classList.remove('loading');form.removeAttribute('aria-busy')}});
 })();
